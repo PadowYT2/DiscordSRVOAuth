@@ -1,6 +1,6 @@
 {pkgs, ...}: {
   languages.java = {
     enable = true;
-    jdk.package = pkgs.temurin-bin-21;
+    jdk.package = pkgs.temurin-bin-25;
   };
 }

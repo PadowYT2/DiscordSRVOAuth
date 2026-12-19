@@ -1,7 +1,7 @@
 plugins {
     java
-    id("com.gradleup.shadow") version "9.0.0-beta13"
-    id("org.cadixdev.licenser") version "0.6.1"
+    id("com.gradleup.shadow") version "9.6.1"
+    id("net.kyori.indra.licenser.spotless") version "4.1.0"
 }
 
 group = "dev.padow"
@@ -14,9 +14,9 @@ java {
     disableAutoTargetJvm()
 }
 
-license {
-    include("**/*.java")
-    header(project.file("LICENSE.head"))
+indraSpotlessLicenser {
+    licenseHeaderFile(project.file("LICENSE.head"))
+    newLine(true)
 }
 
 repositories {
@@ -28,14 +28,14 @@ repositories {
 }
 
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
+    compileOnly("io.papermc.paper:paper-api:26.3.build.277-stable")
     compileOnly("com.discordsrv:discordsrv:1.30.5")
-    compileOnly("org.projectlombok:lombok:1.18.46")
-    annotationProcessor("org.projectlombok:lombok:1.18.46")
+    compileOnly("org.projectlombok:lombok:1.18.48")
+    annotationProcessor("org.projectlombok:lombok:1.18.48")
     implementation("org.bstats:bstats-bukkit:3.2.1")
     implementation("eu.okaeri:okaeri-configs-yaml-bukkit:6.1.0-beta.4")
     implementation("eu.okaeri:okaeri-configs-toml-jackson:6.1.0-beta.4")
-    implementation("com.cjcrafter:foliascheduler:0.7.2")
+    implementation("com.cjcrafter:foliascheduler:0.8.0")
 }
 
 tasks {
