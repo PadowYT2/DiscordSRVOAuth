@@ -18,7 +18,6 @@
 
 package dev.padow.discordsrvoauth.routes;
 
-import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
@@ -63,37 +62,30 @@ public class CallbackHandler implements HttpHandler {
             return;
         }
 
-        String tokenResponse = null;
+        String accessToken;
+        String id;
         try {
-            tokenResponse = Utils.post("https://discord.com/api/oauth2/token", new HashMap<String, String>() {
-                {
-                    put("client_id", String.valueOf(config.getClientId()));
-                    put("client_secret", config.getClientSecret());
-                    put("grant_type", "authorization_code");
-                    put("code", code);
-                    put("redirect_uri", Utils.getBaseURL(config, true) + "/callback");
-                }
-            });
-        } catch (InterruptedException e) {
-            // NO-OP
-        }
+            accessToken = JsonParser.parseString(Utils.post(
+                            "https://discord.com/api/oauth2/token", new HashMap<String, String>() {
+                                {
+                                    put("client_id", String.valueOf(config.getClientId()));
+                                    put("client_secret", config.getClientSecret());
+                                    put("grant_type", "authorization_code");
+                                    put("code", code);
+                                    put("redirect_uri", Utils.getBaseURL(config, true) + "/callback");
+                                }
+                            }))
+                    .getAsJsonObject()
+                    .get("access_token")
+                    .getAsString();
 
-        String accessToken = JsonParser.parseString(tokenResponse)
-                .getAsJsonObject()
-                .get("access_token")
-                .getAsString();
-
-        String userResponse = null;
-        try {
-            userResponse = Utils.get("https://discord.com/api/users/@me", accessToken);
-        } catch (InterruptedException e) {
-            // NO-OP
-        }
-        JsonObject userJson = JsonParser.parseString(userResponse).getAsJsonObject();
-
-        String id = userJson.get("id").getAsString();
-        if (id == null || id.isEmpty()) {
-            exchange.sendResponseHeaders(400, -1);
+            id = JsonParser.parseString(Utils.get("https://discord.com/api/users/@me", accessToken))
+                    .getAsJsonObject()
+                    .get("id")
+                    .getAsString();
+        } catch (Exception e) {
+            e.printStackTrace();
+            exchange.sendResponseHeaders(502, -1);
             exchange.close();
 
             return;
