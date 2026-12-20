@@ -27,6 +27,7 @@ import github.scarsz.discordsrv.DiscordSRV;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 
 public class LinkHandler implements HttpHandler {
     private Config config = DiscordSRVOAuth.config();
@@ -34,16 +35,16 @@ public class LinkHandler implements HttpHandler {
     @Override
     public void handle(HttpExchange exchange) throws IOException {
         String query = exchange.getRequestURI().getQuery();
-        if (query == null || !query.contains("code")) {
+        if (query == null) {
             exchange.sendResponseHeaders(400, -1);
             exchange.close();
 
             return;
         }
 
-        String code = Utils.queryToMap(query).get("code").replaceAll("[^0-9]", "");
+        String code = Utils.queryToMap(query).get("code");
 
-        if (code.length() != 4
+        if (code == null
                 || !DiscordSRV.getPlugin()
                         .getAccountLinkManager()
                         .getLinkingCodes()
@@ -54,6 +55,8 @@ public class LinkHandler implements HttpHandler {
             return;
         }
 
+        String state = UUID.randomUUID().toString();
+        DiscordSRVOAuth.oauthStates().put(state, code);
         String token = config.getBotToken();
         String redirect_uri = Utils.getBaseURL(config, true) + "/callback";
         String url = "https://discord.com/api/oauth2/authorize?client_id="
@@ -63,7 +66,7 @@ public class LinkHandler implements HttpHandler {
                 + "&response_type=code&scope=identify"
                 + ((token != null && !token.isEmpty()) ? "+guilds.join" : "")
                 + "&state="
-                + code;
+                + state;
 
         exchange.getResponseHeaders().set("Location", url);
         exchange.sendResponseHeaders(302, -1);

@@ -20,6 +20,8 @@ package dev.padow.discordsrvoauth;
 
 import com.cjcrafter.foliascheduler.FoliaCompatibility;
 import com.cjcrafter.foliascheduler.ServerImplementation;
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import com.sun.net.httpserver.HttpServer;
 import dev.padow.discordsrvoauth.routes.CallbackHandler;
 import dev.padow.discordsrvoauth.routes.LinkHandler;
@@ -31,6 +33,7 @@ import github.scarsz.discordsrv.objects.managers.AccountLinkManager;
 import java.io.File;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
@@ -56,6 +59,13 @@ public class DiscordSRVOAuth extends JavaPlugin implements Listener {
     @Getter
     @Accessors(fluent = true)
     private static Config config;
+
+    @Getter
+    @Accessors(fluent = true)
+    private static Cache<String, String> oauthStates = Caffeine.newBuilder()
+            .expireAfterWrite(Duration.ofMinutes(5))
+            .maximumSize(10_000)
+            .build();
 
     private ServerImplementation scheduler;
     private HttpServer server;
@@ -375,5 +385,6 @@ public class DiscordSRVOAuth extends JavaPlugin implements Listener {
     private void stopServer() {
         if (executor != null) executor.shutdown();
         if (server != null) server.stop(1);
+        oauthStates.invalidateAll();
     }
 }

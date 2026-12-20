@@ -38,7 +38,7 @@ public class CallbackHandler implements HttpHandler {
     @Override
     public void handle(HttpExchange exchange) throws IOException {
         String query = exchange.getRequestURI().getQuery();
-        if (query == null || !query.contains("code") || !query.contains("state")) {
+        if (query == null) {
             exchange.sendResponseHeaders(400, -1);
             exchange.close();
 
@@ -48,12 +48,15 @@ public class CallbackHandler implements HttpHandler {
         Map<String, String> params = Utils.queryToMap(query);
         String code = params.get("code");
         String state = params.get("state");
+        if (code == null || state == null) {
+            exchange.sendResponseHeaders(400, -1);
+            exchange.close();
 
-        if (state.length() != 4
-                || !DiscordSRV.getPlugin()
-                        .getAccountLinkManager()
-                        .getLinkingCodes()
-                        .containsKey(state)) {
+            return;
+        }
+
+        String linkCode = DiscordSRVOAuth.oauthStates().asMap().remove(state);
+        if (linkCode == null) {
             exchange.sendResponseHeaders(403, -1);
             exchange.close();
 
@@ -110,7 +113,7 @@ public class CallbackHandler implements HttpHandler {
         String response = "<style>@import"
                 + " url(https://fonts.bunny.net/css?family=inter:600);html{color-scheme:dark}body{margin:0}a{font-weight:600;font-size:1.2rem;height:100vh;display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif}</style>"
                 + "<a>"
-                + DiscordSRV.getPlugin().getAccountLinkManager().process(state, id)
+                + DiscordSRV.getPlugin().getAccountLinkManager().process(linkCode, id)
                 + "</a>";
         exchange.getResponseHeaders().set("Content-Type", "text/html; charset=UTF-8");
         exchange.sendResponseHeaders(200, response.getBytes(StandardCharsets.UTF_8).length);
