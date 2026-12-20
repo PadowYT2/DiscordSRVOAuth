@@ -1,6 +1,7 @@
 plugins {
     java
     id("com.gradleup.shadow") version "9.6.1"
+    id("com.diffplug.spotless") version "8.12.0"
     id("net.kyori.indra.licenser.spotless") version "4.1.0"
 }
 
@@ -17,6 +18,12 @@ java {
 indraSpotlessLicenser {
     licenseHeaderFile(project.file("LICENSE.head"))
     newLine(true)
+}
+
+spotless {
+    java {
+        palantirJavaFormat("2.103.0")
+    }
 }
 
 repositories {

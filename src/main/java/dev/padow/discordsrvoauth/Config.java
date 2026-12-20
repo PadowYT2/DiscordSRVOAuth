@@ -20,7 +20,6 @@ package dev.padow.discordsrvoauth;
 
 import eu.okaeri.configs.OkaeriConfig;
 import eu.okaeri.configs.annotation.Comment;
-
 import lombok.Getter;
 import lombok.Setter;
 
@@ -33,10 +32,7 @@ public class Config extends OkaeriConfig {
     private String url = "example.com";
     private int port = 8082;
 
-    @Comment({
-        "",
-        "This route will be used to use the Discord OAuth2 (ex."
-                + " http://example.com:8080/link?code=xxxx)"
+    @Comment({"", "This route will be used to use the Discord OAuth2 (ex." + " http://example.com:8080/link?code=xxxx)"
     })
     private String linkRoute = "link";
 
@@ -54,12 +50,11 @@ public class Config extends OkaeriConfig {
         "You can also use <click:open_url:'{JOIN}'>click here</click>",
         "if you are not getting kicked from the server on join (only with MiniMessage)"
     })
-    private String kickMessage =
-            "<gray>To play, you need to link your <color:#5865f2>Discord<gray> account.\n\n"
-                    + "<gray>Please go to <green>{KICK} <gray>to link your account.\n\n"
-                    + "<white>OR\n\n"
-                    + "<gray>Message the <color:#5865f2>{BOT}<gray> bot directly with code:"
-                    + " <yellow>{CODE}";
+    private String kickMessage = "<gray>To play, you need to link your <color:#5865f2>Discord<gray> account.\n\n"
+            + "<gray>Please go to <green>{KICK} <gray>to link your account.\n\n"
+            + "<white>OR\n\n"
+            + "<gray>Message the <color:#5865f2>{BOT}<gray> bot directly with code:"
+            + " <yellow>{CODE}";
 
     @Comment({"", "You can find these values in your Discord application's settings"})
     private String clientId = "";

@@ -19,7 +19,6 @@
 package dev.padow.discordsrvoauth;
 
 import com.google.gson.Gson;
-
 import java.io.IOException;
 import java.net.URI;
 import java.net.URLDecoder;
@@ -35,51 +34,41 @@ import java.util.stream.Collectors;
 public class Utils {
     private static final HttpClient client = HttpClient.newHttpClient();
 
-    public static String post(String url, Map<String, String> params)
-            throws IOException, InterruptedException {
-        String parameters =
-                params.entrySet().stream()
-                        .map(
-                                entry ->
-                                        URLEncoder.encode(entry.getKey(), StandardCharsets.UTF_8)
-                                                + "="
-                                                + URLEncoder.encode(
-                                                        entry.getValue(), StandardCharsets.UTF_8))
-                        .collect(Collectors.joining("&"));
+    public static String post(String url, Map<String, String> params) throws IOException, InterruptedException {
+        String parameters = params.entrySet().stream()
+                .map(entry -> URLEncoder.encode(entry.getKey(), StandardCharsets.UTF_8)
+                        + "="
+                        + URLEncoder.encode(entry.getValue(), StandardCharsets.UTF_8))
+                .collect(Collectors.joining("&"));
 
-        HttpRequest request =
-                HttpRequest.newBuilder()
-                        .uri(URI.create(url))
-                        .header("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
-                        .POST(HttpRequest.BodyPublishers.ofString(parameters))
-                        .build();
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .header("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
+                .POST(HttpRequest.BodyPublishers.ofString(parameters))
+                .build();
 
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
         return response.body();
     }
 
-    public static String put(String url, Map<String, String> params)
-            throws IOException, InterruptedException {
+    public static String put(String url, Map<String, String> params) throws IOException, InterruptedException {
         String json = new Gson().toJson(params);
-        HttpRequest request =
-                HttpRequest.newBuilder()
-                        .uri(URI.create(url))
-                        .header("Content-Type", "application/json; charset=UTF-8")
-                        .PUT(HttpRequest.BodyPublishers.ofString(json))
-                        .build();
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .header("Content-Type", "application/json; charset=UTF-8")
+                .PUT(HttpRequest.BodyPublishers.ofString(json))
+                .build();
 
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
         return response.body();
     }
 
-    public static String get(String url, String accessToken)
-            throws IOException, InterruptedException {
-        HttpRequest request =
-                HttpRequest.newBuilder()
-                        .uri(URI.create(url))
-                        .header("Authorization", "Bearer " + accessToken)
-                        .GET()
-                        .build();
+    public static String get(String url, String accessToken) throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .header("Authorization", "Bearer " + accessToken)
+                .GET()
+                .build();
 
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
         return response.body();
@@ -88,10 +77,9 @@ public class Utils {
     public static Map<String, String> queryToMap(String query) {
         return Arrays.stream(query.split("&"))
                 .map(param -> param.split("="))
-                .collect(
-                        Collectors.toMap(
-                                pair -> URLDecoder.decode(pair[0], StandardCharsets.UTF_8),
-                                pair -> URLDecoder.decode(pair[1], StandardCharsets.UTF_8)));
+                .collect(Collectors.toMap(
+                        pair -> URLDecoder.decode(pair[0], StandardCharsets.UTF_8),
+                        pair -> URLDecoder.decode(pair[1], StandardCharsets.UTF_8)));
     }
 
     public static String getBaseURL(Config config, Boolean protocol) {

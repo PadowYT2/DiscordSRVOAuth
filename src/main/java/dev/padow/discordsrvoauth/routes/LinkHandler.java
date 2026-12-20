@@ -20,13 +20,10 @@ package dev.padow.discordsrvoauth.routes;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
-
 import dev.padow.discordsrvoauth.Config;
 import dev.padow.discordsrvoauth.DiscordSRVOAuth;
 import dev.padow.discordsrvoauth.Utils;
-
 import github.scarsz.discordsrv.DiscordSRV;
-
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -59,15 +56,14 @@ public class LinkHandler implements HttpHandler {
 
         String token = config.getBotToken();
         String redirect_uri = Utils.getBaseURL(config, true) + "/callback";
-        String url =
-                "https://discord.com/api/oauth2/authorize?client_id="
-                        + config.getClientId()
-                        + "&redirect_uri="
-                        + URLEncoder.encode(redirect_uri, StandardCharsets.UTF_8)
-                        + "&response_type=code&scope=identify"
-                        + ((token != null && !token.isEmpty()) ? "+guilds.join" : "")
-                        + "&state="
-                        + code;
+        String url = "https://discord.com/api/oauth2/authorize?client_id="
+                + config.getClientId()
+                + "&redirect_uri="
+                + URLEncoder.encode(redirect_uri, StandardCharsets.UTF_8)
+                + "&response_type=code&scope=identify"
+                + ((token != null && !token.isEmpty()) ? "+guilds.join" : "")
+                + "&state="
+                + code;
 
         exchange.getResponseHeaders().set("Location", url);
         exchange.sendResponseHeaders(302, -1);

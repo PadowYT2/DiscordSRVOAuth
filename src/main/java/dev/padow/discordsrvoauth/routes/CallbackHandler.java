@@ -22,13 +22,10 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
-
 import dev.padow.discordsrvoauth.Config;
 import dev.padow.discordsrvoauth.DiscordSRVOAuth;
 import dev.padow.discordsrvoauth.Utils;
-
 import github.scarsz.discordsrv.DiscordSRV;
-
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -65,29 +62,23 @@ public class CallbackHandler implements HttpHandler {
 
         String tokenResponse = null;
         try {
-            tokenResponse =
-                    Utils.post(
-                            "https://discord.com/api/oauth2/token",
-                            new HashMap<String, String>() {
-                                {
-                                    put("client_id", String.valueOf(config.getClientId()));
-                                    put("client_secret", config.getClientSecret());
-                                    put("grant_type", "authorization_code");
-                                    put("code", code);
-                                    put(
-                                            "redirect_uri",
-                                            Utils.getBaseURL(config, true) + "/callback");
-                                }
-                            });
+            tokenResponse = Utils.post("https://discord.com/api/oauth2/token", new HashMap<String, String>() {
+                {
+                    put("client_id", String.valueOf(config.getClientId()));
+                    put("client_secret", config.getClientSecret());
+                    put("grant_type", "authorization_code");
+                    put("code", code);
+                    put("redirect_uri", Utils.getBaseURL(config, true) + "/callback");
+                }
+            });
         } catch (InterruptedException e) {
             // NO-OP
         }
 
-        String accessToken =
-                JsonParser.parseString(tokenResponse)
-                        .getAsJsonObject()
-                        .get("access_token")
-                        .getAsString();
+        String accessToken = JsonParser.parseString(tokenResponse)
+                .getAsJsonObject()
+                .get("access_token")
+                .getAsString();
 
         String userResponse = null;
         try {
@@ -116,12 +107,11 @@ public class CallbackHandler implements HttpHandler {
             }
         }
 
-        String response =
-                "<style>@import"
-                    + " url(https://fonts.bunny.net/css?family=inter:600);html{color-scheme:dark}body{margin:0}a{font-weight:600;font-size:1.2rem;height:100vh;display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif}</style>"
-                    + "<a>"
-                        + DiscordSRV.getPlugin().getAccountLinkManager().process(state, id)
-                        + "</a>";
+        String response = "<style>@import"
+                + " url(https://fonts.bunny.net/css?family=inter:600);html{color-scheme:dark}body{margin:0}a{font-weight:600;font-size:1.2rem;height:100vh;display:flex;align-items:center;justify-content:center;font-family:Inter,sans-serif}</style>"
+                + "<a>"
+                + DiscordSRV.getPlugin().getAccountLinkManager().process(state, id)
+                + "</a>";
         exchange.getResponseHeaders().set("Content-Type", "text/html; charset=UTF-8");
         exchange.sendResponseHeaders(200, response.getBytes(StandardCharsets.UTF_8).length);
         try (OutputStream os = exchange.getResponseBody()) {
