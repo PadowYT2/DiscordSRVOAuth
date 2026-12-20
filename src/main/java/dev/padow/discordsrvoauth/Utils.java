@@ -27,12 +27,14 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.stream.Collectors;
 
 public class Utils {
-    private static final HttpClient client = HttpClient.newHttpClient();
+    private static final HttpClient client =
+            HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(60)).build();
 
     public static String post(String url, Map<String, String> params) throws IOException, InterruptedException {
         String parameters = params.entrySet().stream()
@@ -43,11 +45,16 @@ public class Utils {
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(url))
+                .timeout(Duration.ofSeconds(60))
                 .header("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
                 .POST(HttpRequest.BodyPublishers.ofString(parameters))
                 .build();
 
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() < 200 || response.statusCode() >= 300) {
+            throw new IOException("Discord API returned " + response.statusCode());
+        }
+
         return response.body();
     }
 
@@ -55,22 +62,32 @@ public class Utils {
         String json = new Gson().toJson(params);
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(url))
+                .timeout(Duration.ofSeconds(60))
                 .header("Content-Type", "application/json; charset=UTF-8")
                 .PUT(HttpRequest.BodyPublishers.ofString(json))
                 .build();
 
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() < 200 || response.statusCode() >= 300) {
+            throw new IOException("Discord API returned " + response.statusCode());
+        }
+
         return response.body();
     }
 
     public static String get(String url, String accessToken) throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(url))
+                .timeout(Duration.ofSeconds(60))
                 .header("Authorization", "Bearer " + accessToken)
                 .GET()
                 .build();
 
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() < 200 || response.statusCode() >= 300) {
+            throw new IOException("Discord API returned " + response.statusCode());
+        }
+
         return response.body();
     }
 

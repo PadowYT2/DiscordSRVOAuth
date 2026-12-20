@@ -115,11 +115,11 @@ public class CallbackHandler implements HttpHandler {
                 + "<a>"
                 + DiscordSRV.getPlugin().getAccountLinkManager().process(linkCode, id)
                 + "</a>";
+        byte[] bytes = response.getBytes(StandardCharsets.UTF_8);
         exchange.getResponseHeaders().set("Content-Type", "text/html; charset=UTF-8");
-        exchange.sendResponseHeaders(200, response.getBytes(StandardCharsets.UTF_8).length);
+        exchange.sendResponseHeaders(200, bytes.length);
         try (OutputStream os = exchange.getResponseBody()) {
-            os.write(response.getBytes());
-            os.close();
+            os.write(bytes);
         }
 
         exchange.close();
