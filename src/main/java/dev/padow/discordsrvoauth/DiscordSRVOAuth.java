@@ -18,8 +18,6 @@
 
 package dev.padow.discordsrvoauth;
 
-import com.cjcrafter.foliascheduler.FoliaCompatibility;
-import com.cjcrafter.foliascheduler.ServerImplementation;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.sun.net.httpserver.HttpServer;
@@ -37,6 +35,7 @@ import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.logging.Logger;
@@ -67,14 +66,12 @@ public class DiscordSRVOAuth extends JavaPlugin implements Listener {
             .maximumSize(10_000)
             .build();
 
-    private ServerImplementation scheduler;
     private HttpServer server;
     private ExecutorService executor;
 
     @Override
     public void onEnable() {
         Logger logger = getLogger();
-        scheduler = new FoliaCompatibility(this).getServerImplementation();
 
         File toml = new File(getDataFolder(), "config.toml");
         File yaml = new File(getDataFolder(), "config.yml");
@@ -140,7 +137,7 @@ public class DiscordSRVOAuth extends JavaPlugin implements Listener {
             return;
         }
 
-        scheduler.async().runNow(() -> startServer());
+        CompletableFuture.runAsync(this::startServer);
 
         if (config.isBstats()) new Metrics(this, 22358);
 
@@ -200,7 +197,7 @@ public class DiscordSRVOAuth extends JavaPlugin implements Listener {
 
                 config.load();
 
-                scheduler.async().runNow(() -> startServer());
+                CompletableFuture.runAsync(this::startServer);
 
                 sender.sendMessage("§aReloaded the plugin");
 

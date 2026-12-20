@@ -42,7 +42,6 @@ dependencies {
     implementation("org.bstats:bstats-bukkit:3.2.1")
     implementation("eu.okaeri:okaeri-configs-yaml-bukkit:6.1.0-beta.4")
     implementation("eu.okaeri:okaeri-configs-toml-jackson:6.1.0-beta.4")
-    implementation("com.cjcrafter:foliascheduler:0.8.0")
     implementation("com.github.ben-manes.caffeine:caffeine:3.3.1")
 }
 
@@ -64,13 +63,10 @@ tasks {
         relocate("org.bstats", "dev.padow.discordsrvoauth.relocated.bstats")
         relocate("eu.okaeri", "dev.padow.discordsrvoauth.relocated.okaeri")
         relocate("com.fasterxml", "dev.padow.discordsrvoauth.relocated.fasterxml")
-        relocate("com.cjcrafter.foliascheduler", "dev.padow.discordsrvoauth.relocated.foliascheduler")
         relocate("com.github.benmanes.caffeine", "dev.padow.discordsrvoauth.relocated.caffeine")
 
         exclude("META-INF/**")
 
-        minimize {
-            exclude(dependency("com.cjcrafter:foliascheduler:.*"))
-        }
+        minimize()
     }
 }
