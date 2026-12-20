@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "dev.padow"
-version = "1.2.0"
+version = "1.2.1"
 
 java {
     sourceCompatibility = JavaVersion.toVersion(11)
