@@ -92,13 +92,14 @@ public class CallbackHandler implements HttpHandler {
         }
 
         String token = config.getBotToken();
-        if (token != null && !token.isEmpty()) {
+        if (token != null && !token.isEmpty() && !config.getGuildId().isEmpty()) {
             try {
                 Utils.put(
                         "https://discord.com/api/guilds/" + config.getGuildId() + "/members/" + id,
+                        token,
                         Map.of("access_token", accessToken));
-            } catch (InterruptedException e) {
-                // NO-OP
+            } catch (IOException | InterruptedException e) {
+                e.printStackTrace();
             }
         }
 

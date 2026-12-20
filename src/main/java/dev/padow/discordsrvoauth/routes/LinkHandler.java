@@ -64,7 +64,7 @@ public class LinkHandler implements HttpHandler {
                 + "&redirect_uri="
                 + URLEncoder.encode(redirect_uri, StandardCharsets.UTF_8)
                 + "&response_type=code&scope=identify"
-                + ((token != null && !token.isEmpty()) ? "+guilds.join" : "")
+                + ((token != null && !token.isEmpty() && !config.getGuildId().isEmpty()) ? "+guilds.join" : "")
                 + "&state="
                 + state;
 

@@ -58,11 +58,13 @@ public class Utils {
         return response.body();
     }
 
-    public static String put(String url, Map<String, String> params) throws IOException, InterruptedException {
+    public static String put(String url, String botToken, Map<String, String> params)
+            throws IOException, InterruptedException {
         String json = new Gson().toJson(params);
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(url))
                 .timeout(Duration.ofSeconds(60))
+                .header("Authorization", "Bot " + botToken)
                 .header("Content-Type", "application/json; charset=UTF-8")
                 .PUT(HttpRequest.BodyPublishers.ofString(json))
                 .build();
